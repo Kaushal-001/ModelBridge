@@ -1,0 +1,17 @@
+{
+  "name": "modelbridge",
+  "version": "1.0.0",
+  "description": "AI SDK for ModelBridge",
+  "module": "index.ts",
+  "type": "module",
+  "exports":{
+    ".": "./index.ts"
+  },
+  "types": "./index.ts",
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

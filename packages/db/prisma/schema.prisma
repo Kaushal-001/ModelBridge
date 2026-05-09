@@ -1,0 +1,127 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  credits   Int       @default(0)
+
+  apiKeys   ApiKey[]
+  transactions OnRampTransaction[]
+  conversations Conversation[]
+}
+
+model ApiKey {
+  id        Int     @id @default(autoincrement())
+  user      User    @relation(fields: [userId], references: [id])
+  userId    Int
+  name      String
+  apiKey    String  @unique
+  lastUsed  DateTime?
+  creditConsumed Int      @default(0)
+  disabled  Boolean @default(false)
+  deleted   Boolean @default(false)
+
+  @@unique([id, userId])
+
+  conversations Conversation[]
+}
+
+model OnRampTransaction {
+  id      Int               @id @default(autoincrement())
+  userId  Int
+  amount  Int
+  status  String
+  user    User               @relation(fields: [userId], references: [id]) 
+}
+
+model Company {
+  id      Int     @id @default(autoincrement())
+  name    String
+  website String
+  deleted Boolean @default(false)
+  disabled Boolean @default(false)
+
+  models  Model[]
+}
+
+model Model {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  company   Company  @relation(fields: [companyId], references: [id])
+  companyId Int
+
+  disabled  Boolean   @default(false)
+  deleted   Boolean   @default(false)
+
+  providerMappings ModelProviderMapping[]
+}
+
+model Provider {
+  id      Int     @id @default(autoincrement())
+  name    String
+  website String
+
+  disabled  Boolean   @default(false)
+  deleted   Boolean    @default(false)
+
+  providerMappings ModelProviderMapping[]
+}
+
+model ModelProviderMapping {
+  id                Int     @id @default(autoincrement())
+  model             Model   @relation(fields: [modelId], references: [id])
+  modelId           Int
+  provider          Provider @relation(fields: [providerId], references: [id])
+  providerId        Int
+
+  // actual modelID used by the provider api (e.g. claude-3-5-sonnet)
+  providerModelName String
+
+  disabled          Boolean   @default(false)
+
+  inputTokenCost    Int
+  outputTokenCost   Int
+
+  conversations     Conversation[]
+}
+
+model Conversation {
+  id                     Int     @id @default(autoincrement())
+
+  user                   User    @relation(fields: [userId], references: [id])
+  userId                 Int
+
+  apiKey                 ApiKey  @relation(fields: [apiKeyId], references: [id])
+  apiKeyId               Int
+
+  modelProviderMapping   ModelProviderMapping     @relation(fields: [modelProviderMappingId], references: [id])
+  modelProviderMappingId Int
+
+  input                  String
+  output                 String
+
+  inputTokenCount        Int
+  outputTokenCount       Int
+}
+
+model Admin{
+  id                   Int                      @id @default(autoincrement())
+  email                String                   @unique
+  password             String                   
+}
